@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сая</title>
+<style>
+  :root {
+    --bg: #eef1f5; --panel: #ffffff; --ink: #17202a; --muted: #6b7785; --line: #e2e6ec;
+    --me: #2f6fed; --me-ink: #ffffff; --her: #ffffff; --her-ink: #17202a; --accent: #2f6fed; --ok: #1f9d55; --warn: #d97706;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f141a; --panel: #161d25; --ink: #e8edf2; --muted: #8b98a6; --line: #24303c; --me: #3b7bff; --her: #1e2832; --her-ink: #e8edf2; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 760px; height: 100%; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: linear-gradient(135deg, #34c3a0, #2f6fed); flex: none; }
+  .who { flex: 1; min-width: 0; }
+  .who b { display: block; font-size: 17px; }
+  .who span { font-size: 13px; color: var(--muted); }
+  .net { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .net.off { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .net.on { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .tools { display: flex; gap: 6px; }
+  .tools button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+  .tools button:hover { color: var(--ink); }
+  main { flex: 1; overflow-y: auto; padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-direction: column; max-width: 78%; }
+  .row.me { align-self: flex-end; align-items: flex-end; }
+  .row.her { align-self: flex-start; align-items: flex-start; }
+  .bubble { padding: 9px 13px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .me .bubble { background: var(--me); color: var(--me-ink); border-bottom-right-radius: 5px; }
+  .her .bubble { background: var(--her); color: var(--her-ink); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+  .meta { font-size: 12px; color: var(--muted); margin: 3px 6px 0; font-variant-numeric: tabular-nums; }
+  .src { display: none; font-size: 11px; color: var(--muted); margin: 1px 6px 0; opacity: .8; }
+  body.debug .src { display: block; }
+  .empty { margin: auto; text-align: center; color: var(--muted); font-size: 14px; max-width: 360px; }
+  footer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; max-height: 160px; outline: none; }
+  textarea:focus { border-color: var(--accent); }
+  .send { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .send:disabled { opacity: .4; cursor: default; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; padding: 0 12px 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar">С</div>
+    <div class="who"><b>Сая</b><span id="status">в сети</span></div>
+    <div class="net" id="net">Сеть: проверка…</div>
+    <div class="tools">
+      <button id="dbg" title="Показать, какой компонент выбрал ответ (Ctrl+D)">Компонент</button>
+      <button id="reset" title="Начать новый диалог">Новый диалог</button>
+    </div>
+  </header>
+  <main id="log"><div class="empty" id="empty">Напишите Сае. Enter — отправить, Shift + Enter — новая строка.<br>Обновление страницы начинает новый диалог.</div></main>
+  <footer>
+    <textarea id="inp" rows="1" placeholder="Сообщение" autofocus></textarea>
+    <button class="send" id="send" title="Отправить" aria-label="Отправить" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </footer>
+  <div class="hint">Всё работает локально в браузере: без сервера, без интернета, без чужих моделей.</div>
+</div>
+<script src="saya-words.js"></script>
+<script src="saya-data.js"></script>
+<script src="saya-model.js"></script>
+<script src="saya-engine.js"></script>
+<script>
+  (function () {
+    const log = document.getElementById('log'), inp = document.getElementById('inp'), send = document.getElementById('send');
+    const net = document.getElementById('net');
+    let session = SayaEngine.createSession();
+    function updateNet() {
+      const on = navigator.onLine;
+      net.textContent = on ? 'Сеть: подключена' : 'Сеть: отключена';
+      net.className = 'net ' + (on ? 'on' : 'off');
+    }
+    window.addEventListener('online', updateNet); window.addEventListener('offline', updateNet); updateNet();
+    function add(who, text, meta, src) {
+      const e = document.getElementById('empty'); if (e) e.remove();
+      const row = document.createElement('div'); row.className = 'row ' + who;
+      const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text; row.appendChild(b);
+      if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; row.appendChild(m); }
+      if (src) { const s = document.createElement('div'); s.className = 'src'; s.textContent = src; row.appendChild(s); }
+      log.appendChild(row); log.scrollTop = log.scrollHeight;
+    }
+    function plural(n, a, b, c) { const x = n % 100, y = n % 10; return x > 10 && x < 20 ? c : y > 1 && y < 5 ? b : y === 1 ? a : c; }
+    function submit() {
+      const text = inp.value.trim(); if (!text) return;
+      add('me', text);
+      inp.value = ''; autosize(); send.disabled = true;
+      const t0 = performance.now();
+      const r = session.respond(text);
+      const sec = ((performance.now() - t0) / 1000).toFixed(3).replace('.', ',');
+      add('her', r.text, `${sec} с · ${r.len} ${plural(r.len, 'символ', 'символа', 'символов')}`, 'компонент: ' + r.src.join(' + '));
+    }
+    function autosize() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 160) + 'px'; send.disabled = !inp.value.trim(); }
+    inp.addEventListener('input', autosize);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
+    send.addEventListener('click', submit);
+    document.getElementById('reset').addEventListener('click', () => { session = SayaEngine.createSession(); log.innerHTML = '<div class="empty" id="empty">Новый диалог. Память раунда очищена.</div>'; inp.focus(); });
+    const toggleDbg = () => document.body.classList.toggle('debug');
+    document.getElementById('dbg').addEventListener('click', toggleDbg);
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); toggleDbg(); } });
+  })();
+</script>
+</body>
+</html>
