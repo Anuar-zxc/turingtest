@@ -42,9 +42,10 @@ for (const f of files) {
   for (const [i, it] of (P.intents || []).entries()) {
     const w = `${where} intents[${i}] (${it && it.id})`;
     if (!it || !/^[a-z0-9_]+$/.test(it.id || '')) { errors.push(`${w}: id только из латиницы, цифр и _`); continue; }
-    const isNew = !baseIds.has(it.id);
+    // ситуацию из более раннего патча другой патч может дополнять, как базовую
+    const isNew = !baseIds.has(it.id) && !(newIds.has(it.id) && newIds.get(it.id) !== f);
     if (isNew) {
-      if (newIds.has(it.id) && newIds.get(it.id) !== f) { errors.push(`${w}: id уже занят в ${newIds.get(it.id)}`); continue; }
+      if (newIds.has(it.id)) { errors.push(`${w}: id ${it.id} объявлен дважды в одном файле`); continue; }
       newIds.set(it.id, f);
       if (!Array.isArray(it.ex) || it.ex.filter(str).length < 4) errors.push(`${w}: у новой ситуации нужно не меньше 4 примеров ex`);
       if (!Array.isArray(it.a) || !it.a.filter(str).length) errors.push(`${w}: у новой ситуации нужен массив ответов a`);
