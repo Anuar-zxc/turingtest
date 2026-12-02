@@ -809,8 +809,11 @@
       const r = fmtNum(v);
       const opsN = toks.filter(x => /^\d/.test(x)).map(Number);
       const hard = (Math.abs(v) >= 10000 || opsN.some(x => x >= 1000) || (toks.includes('*') && opsN.filter(x => x >= 20).length >= 2)) && !/0{3,}$/.test(String(Math.round(Math.abs(v))));
-      const approx = x => { const a = Math.abs(x); const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(a)) - 1)); const r2 = Math.round(a / p) * p; const sgn = x < 0 ? 'минус ' : ''; if (r2 >= 1e6) return sgn + fmtNum(Math.round(r2 / 1e5) / 10).replace(/,0$/, '') + ' млн'; if (r2 >= 1e3) return sgn + fmtNum(Math.round(r2 / 100) / 10).replace(/,0$/, '') + ' тыс'; return sgn + fmtNum(r2); };
-      const text = hard ? vary('mathHard', [`Ох, без калькулятора не посчитаю) Примерно ${approx(v)}`, `Слушай, это уже в столбик надо) Где-то ${approx(v)}, если навскидку`]) : cont ? vary('mathCont', [`Тогда ${r}`, `${r})`, `Будет ${r}`]) : vary('math', [`${r}`, `${r})`, `Будет ${r}`]);
+      // округление «как в уме»: две значащие цифры и понятный разряд (тыс, млн, млрд, трлн)
+      const approx = x => { const a = Math.abs(x); const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(a)) - 1)); const r2 = Math.round(a / p) * p; const sgn = x < 0 ? 'минус ' : ''; for (const [m, w] of [[1e12, 'трлн'], [1e9, 'млрд'], [1e6, 'млн'], [1e3, 'тыс']]) if (r2 >= m) return sgn + fmtNum(Math.round(r2 / m * 10) / 10).replace(/,0$/, '') + ' ' + w; return sgn + fmtNum(r2); };
+      const huge = Number.isFinite(v) && Math.abs(v) >= 1e15;
+      const digits = huge ? Math.floor(Math.log10(Math.abs(v))) + 1 : 0;
+      const text = huge && hard ? vary('mathHuge', [`Ох, это без калькулятора никак) Там что-то огромное, цифр ${digits}, не меньше`, `Слушай, тут уже калькулятор нужен) Там цифр ${digits}, если не больше, точнее не скажу`]) : hard ? vary('mathHard', [`Ох, без калькулятора не посчитаю) Примерно ${approx(v)}`, `Слушай, это уже в столбик надо) Где-то ${approx(v)}, если навскидку`]) : cont ? vary('mathCont', [`Тогда ${r}`, `${r})`, `Будет ${r}`]) : vary('math', [`${r}`, `${r})`, `Будет ${r}`]);
       return { text, src: 'расчёт' };
     }
     const REM = /(съел|съела|съели|съедает|отдал|отдала|отдали|потерял|потеряла|продал|продала|выбросил|выбросила|выкинул|подарил|подарила|забрал|забрали|украли|сломал|разбил|улетел|улетели|ушли|ушел|убежал|потратил|потратила|отняли|уронил|сгнил|раздал)/;
