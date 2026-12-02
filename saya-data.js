@@ -958,6 +958,25 @@
     'ответила ответил отвечаешь отвечаю вопрос вопросы ответ ответы быстро долго медленно ' +
     'мэри дочерей вата ваты железо железа килограмм тяжелее легче выше ниже старше младше';
 
+  // ---------------------------------------------------------------- дополнения из исследований
+  // Блок между маркерами генерирует tools/apply-patches.cjs из research/patches/*.json. Руками не править.
+  /*PATCHES-BEGIN*/
+  function __patch(P) {
+    const byId = new Map(DATA.intents.map(i => [i.id, i]));
+    for (const it of P.intents) {
+      const old = byId.get(it.id);
+      if (!old) { DATA.intents.push(it); byId.set(it.id, it); continue; }
+      for (const k of ['ex', 'a']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
+      for (const k of ['why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'topic']) if (it[k] !== undefined && old[k] === undefined) old[k] = it[k];
+      for (const k of ['slots', 'cond']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
+    }
+    DATA.facts.push(...P.facts); DATA.explain.push(...P.explain); Object.assign(DATA.slang, P.slang);
+    if (P.vocab) DATA.vocab += ' ' + P.vocab;
+  }
+  // 00-seed.json
+  __patch({"intents":[{"id":"meme_67","topic":"memes","kw":"(^|\\D)67(\\D|$)|сикс сев|six seven|шесть[- ]семь","ex":["что такое 67","мем 67","six seven","шесть семь","67 это что за мем","что значит 67","сикс севен","почему все говорят 67","знаешь мем шесть семь","67 что это значит"],"a":["Ахах, шесть-семь) Мем из тиктока, смысла там ноль, просто все орут «сикс севен» и руками так качают. Брат мой Арман этим уже всю семью достал","О нет, только не шесть-семь) Арман так на каждый вопрос отвечает, мама уже не выдерживает"],"why":"Да там нет смысла, в этом и прикол) Какая-то песня, потом баскетболист, потом все школьники подхватили","yn":"Знаю, конечно) Брат каждый день так говорит"}],"facts":[],"explain":[],"slang":{},"vocab":""});
+  /*PATCHES-END*/
+
   if (typeof module === 'object' && module.exports) module.exports = DATA;
   else root.SayaData = DATA;
 })(typeof self !== 'undefined' ? self : this);
