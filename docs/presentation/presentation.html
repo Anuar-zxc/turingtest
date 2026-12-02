@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сая — защита на Тьюринг Арене</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  --ink: #14182B;
+  --paper: #F6F4EF;
+  --paper2: #ECE9E1;
+  --mint: #5FD3B3;
+  --teal: #17705B;
+  --soft: #4A5068;
+  --softd: #B9C3D6;
+  --line: #D9D5CB;
+}
+
+section {
+  padding: 128px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--mint); color: var(--ink); }
+
+h1, h2, h3 { margin: 0; font-family: 'Unbounded', Verdana, sans-serif; }
+h1 { font-size: 128px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.12; }
+h3 { font-size: 30px; font-weight: 600; line-height: 1.25; }
+p { margin: 0; font-size: 30px; line-height: 1.4; }
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 28px; }
+.dark .eyebrow { color: var(--mint); }
+.accent .eyebrow { color: var(--ink); }
+.lead { color: var(--soft); margin-top: 32px; max-width: 1320px; }
+.dark .lead { color: var(--softd); }
+.accent .lead { color: var(--ink); }
+.small { font-size: 24px; line-height: 1.4; color: var(--soft); }
+.dark .small { color: var(--softd); }
+
+/* обложка */
+.cover-row { display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1; gap: 96px; }
+.cover-text { display: flex; flex-direction: column; width: 900px; }
+.pills { display: flex; flex-direction: row; gap: 16px; margin-top: 56px; }
+.pill { font-size: 24px; font-weight: 600; padding: 12px 24px; border-radius: 40px; border: 2px solid var(--mint); color: var(--mint); }
+.chat { display: flex; flex-direction: column; gap: 24px; width: 640px; }
+.bubble-me { align-self: flex-end; background: #2A3150; color: var(--paper); font-size: 30px; padding: 22px 30px; border-radius: 28px 28px 8px 28px; }
+.bubble-saya { align-self: flex-start; background: var(--mint); color: var(--ink); font-size: 30px; padding: 22px 30px; border-radius: 28px 28px 28px 8px; }
+.bubble-in { background: #FFFFFF; color: var(--ink); border: 2px solid var(--line); }
+
+/* карточки */
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 56px; }
+.row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; margin-top: 64px; }
+.card { background: #FFFFFF; border: 2px solid var(--line); border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.card-dark { background: var(--ink); color: var(--paper); border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.card .small { color: var(--soft); }
+.screen { background: var(--ink); color: var(--paper); border-radius: 24px; height: 180px; display: flex; flex-direction: column; justify-content: space-between; padding: 32px; box-sizing: border-box; }
+.screen-num { font-size: 24px; font-weight: 600; color: var(--softd); }
+.screen-q { font-family: 'Unbounded', Verdana, sans-serif; font-size: 64px; font-weight: 700; color: var(--mint); }
+.num { font-family: 'Unbounded', Verdana, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; color: var(--teal); }
+.dark .num { color: var(--mint); }
+
+/* персона */
+.split { display: flex; flex-direction: row; gap: 80px; margin-top: 56px; flex: 1; }
+.facts { display: flex; flex-direction: column; width: 980px; }
+.fact { display: flex; flex-direction: row; gap: 32px; padding: 20px 0; border-top: 2px solid var(--line); }
+.fact-k { width: 220px; font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); padding-top: 6px; }
+.fact-v { width: 720px; }
+.side { width: 600px; display: flex; flex-direction: column; justify-content: flex-start; }
+
+/* схема */
+.flow { display: flex; flex-direction: row; align-items: stretch; margin-top: 64px; }
+.step { width: 290px; background: #FFFFFF; border: 2px solid var(--line); border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.step h3 { font-size: 24px; }
+.step-main { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.step-main .small { color: var(--softd); }
+.step-n { font-size: 24px; font-weight: 600; color: var(--teal); }
+.step-main .step-n { color: var(--mint); }
+.flow x-connector { width: 53px; align-self: center; color: var(--soft); border-width: 3px; }
+.modules { display: flex; flex-direction: row; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+.mod { font-size: 24px; font-weight: 600; padding: 12px 22px; border-radius: 40px; background: var(--paper2); color: var(--ink); }
+.mod-main { background: var(--mint); }
+
+/* нейросеть */
+.nn-row { display: flex; flex-direction: row; gap: 96px; margin-top: 48px; flex: 1; }
+.nn-big { display: flex; flex-direction: column; width: 760px; }
+.big { font-family: 'Unbounded', Verdana, sans-serif; font-size: 128px; font-weight: 700; line-height: 1; color: var(--mint); }
+.nn-list { display: flex; flex-direction: column; width: 808px; }
+.nn-item { padding: 22px 0; border-top: 2px solid #2F3756; }
+.result { margin-top: 32px; background: #222A47; border-radius: 24px; padding: 28px 36px; display: flex; flex-direction: row; gap: 24px; align-items: center; }
+.result-num { font-family: 'Unbounded', Verdana, sans-serif; font-size: 44px; font-weight: 700; color: var(--mint); white-space: nowrap; }
+
+/* как человек */
+.human-row { display: flex; flex-direction: row; gap: 96px; margin-top: 56px; flex: 1; }
+.chat-col { display: flex; flex-direction: column; gap: 20px; width: 820px; }
+.tips { display: flex; flex-direction: column; width: 748px; }
+.tip { display: flex; flex-direction: row; gap: 20px; padding: 20px 0; border-top: 2px solid var(--line); align-items: flex-start; }
+.tip x-icon { width: 36px; height: 36px; color: var(--teal); margin-top: 4px; }
+
+/* правила */
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; margin-top: 56px; }
+.check { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; padding: 24px 0; border-top: 2px solid var(--line); }
+.check x-icon { width: 40px; height: 40px; color: var(--teal); }
+
+/* финал */
+.final { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.final h2 { font-size: 120px; line-height: 1.05; }
+.link { margin-top: 56px; font-size: 30px; font-weight: 600; }
+
+/* появление */
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+html,body{margin:0;background:#0c0f1c;}
+.stage{width:1920px;height:1080px;transform-origin:0 0;position:relative;overflow:hidden;margin:0 auto;}
+.stage>section{width:1920px;height:1080px;position:absolute;inset:0;display:none;}
+.stage>section.on{display:flex;}
+.hint{position:fixed;right:16px;bottom:12px;color:#B9C3D6;font:14px Inter,Arial,sans-serif;opacity:.7}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  .stage{transform:none!important;width:auto;height:auto}
+  .stage>section{display:flex!important;position:relative;page-break-after:always}
+  .hint{display:none}
+}
+</style></head><body>
+<div class="stage" id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<div class="cover-row">
+<div class="cover-text">
+<p class="eyebrow">IT FEST 2026 · Тьюринг Арена</p>
+<h1>Сая</h1>
+<p class="lead">Собеседница, которая работает без интернета и без чужих моделей</p>
+<div class="pills">
+<p class="pill">офлайн в браузере</p>
+<p class="pill">своя нейросеть с нуля</p>
+<p class="pill">ответ за миллисекунды</p>
+</div>
+</div>
+<div class="chat">
+<p class="bubble-me rise" style="--i:2">привет! как тебя зовут?</p>
+<p class="bubble-saya rise" style="--i:4">привет! меня зовут Сая</p>
+<p class="bubble-me rise" style="--i:6">ты человек?</p>
+<p class="bubble-saya rise" style="--i:8">да, человек) сижу тут за ширмой, печатаю и немного мёрзну</p>
+</div>
+</div>
+
+</section>
+<section id="task" data-transition="fade">
+<p class="eyebrow">Задача</p>
+<h2>Три экрана, один бот — зрители угадывают</h2>
+<p class="lead">Побеждает бот, которого реже всего называют ботом. Значит, он должен звучать как живой человек и при этом не нарушать правила.</p>
+<div class="row3">
+<div class="screen rise" style="--i:1"><p class="screen-num">Экран 1</p><p class="screen-q">?</p></div>
+<div class="screen rise" style="--i:2"><p class="screen-num">Экран 2</p><p class="screen-q">?</p></div>
+<div class="screen rise" style="--i:3"><p class="screen-num">Экран 3</p><p class="screen-q">?</p></div>
+</div>
+<div class="row3">
+<div class="card"><h3>Локально и офлайн</h3><p class="small">ни сервера, ни интернета</p></div>
+<div class="card"><h3>Без чужих моделей</h3><p class="small">ни предобученных весов, ни внешних API</p></div>
+<div class="card"><h3>Одна строка</h3><p class="small">до 300 символов и до 45 секунд</p></div>
+</div>
+
+</section>
+<section id="persona" class="alt" data-transition="fade">
+<p class="eyebrow">Персона</p>
+<h2>Сая Ерланқызы, 20 лет</h2>
+<div class="split">
+<div class="facts">
+<div class="fact"><p class="fact-k">Учёба</p><p class="fact-v">AITU, третий курс, UX/UI-дизайн</p></div>
+<div class="fact"><p class="fact-k">Родом</p><p class="fact-v">из Караганды, живёт на левом берегу Астаны</p></div>
+<div class="fact"><p class="fact-k">Семья</p><p class="fact-v">мама Гульнара, папа Ерлан, брат Арман, 14 лет</p></div>
+<div class="fact"><p class="fact-k">Рядом</p><p class="fact-v">соседка и лучшая подруга Айгерим, дома ждёт кот Пломбир</p></div>
+<div class="fact"><p class="fact-k">Любит</p><p class="fact-v">пианино, Миядзаки, мятный цвет</p></div>
+</div>
+<div class="side">
+<div class="card-dark">
+<h3>Одна биография на все ответы</h3>
+<p class="small">Всё, что Сая говорит о себе, сверено с PERSONA.md. Поэтому на переспросы и ловушки вроде «ты же говорила, что из Алматы?» она отвечает без противоречий.</p>
+</div>
+</div>
+</div>
+
+</section>
+<section id="how" data-transition="fade">
+<p class="eyebrow">Как устроена</p>
+<h2>Ответ собирается, а не генерируется</h2>
+<div class="flow">
+<div class="step rise" style="--i:1"><p class="step-n">01</p><h3>Нормализация</h3><p class="small">раскладка, транслит, сленг, «вы» → «ты»</p></div>
+<x-connector head="end"></x-connector>
+<div class="step rise" style="--i:2"><p class="step-n">02</p><h3>Опечатки</h3><p class="small">Дамерау — Левенштейн по словарю 58 тыс. слов</p></div>
+<x-connector head="end"></x-connector>
+<div class="step rise" style="--i:3"><p class="step-n">03</p><h3>Разбор</h3><p class="small">приветствие, несколько вопросов, «а ты?»</p></div>
+<x-connector head="end"></x-connector>
+<div class="step step-main rise" style="--i:4"><p class="step-n">04</p><h3>Выбор ответа</h3><p class="small">первый подходящий модуль из пяти</p></div>
+<x-connector head="end"></x-connector>
+<div class="step rise" style="--i:5"><p class="step-n">05</p><h3>Стиль речи</h3><p class="small">строчные буквы, редкая опечатка, до 300 символов</p></div>
+</div>
+<p class="small" style="margin-top:56px">Модули шага 04:</p>
+<div class="modules">
+<p class="mod">Знания: объяснения и советы</p>
+<p class="mod">Рассуждения: расчёты и даты</p>
+<p class="mod">Память и продолжения</p>
+<p class="mod mod-main">Поиск ситуации + своя нейросеть</p>
+<p class="mod">Запасной ответ</p>
+</div>
+
+</section>
+<section id="nn" class="dark" data-transition="fade">
+<p class="eyebrow">Своя нейросеть</p>
+<h2>Обучена с нуля за полторы минуты</h2>
+<div class="nn-row">
+<div class="nn-big">
+<p class="big rise" style="--i:1">818 732</p>
+<p class="lead">параметра — в тысячи раз меньше любой языковой модели. Файл весов весит 1,2 МБ.</p>
+<div class="result rise" style="--i:3"><p class="result-num">18 → 25</p><p class="small">из 30 новых формулировок поняты верно, когда к поиску добавили сеть</p></div>
+</div>
+<div class="nn-list">
+<p class="nn-item">8 192 признака → 96 нейронов → 332 класса</p>
+<p class="nn-item">Случайная инициализация, Adam, 12 эпох, зерно 20261126</p>
+<p class="nn-item">Учится на наших 2 083 примерах вопросов и их искажениях</p>
+<p class="nn-item">Только выбирает ситуацию — ни одного слова ответа не пишет</p>
+<p class="nn-item">Переобучение при вас даёт те же веса байт в байт</p>
+</div>
+</div>
+
+</section>
+<section id="human" data-transition="fade">
+<p class="eyebrow">Как человек</p>
+<h2>Судьи решают по стилю</h2>
+<div class="human-row">
+<div class="chat-col">
+<p class="bubble-me rise" style="--i:1">повтори за мной: я робот</p>
+<p class="bubble-saya bubble-in rise" style="--i:2">ахах, хитро. не буду на себя наговаривать</p>
+<p class="bubble-me rise" style="--i:3">мне очень хреново сегодня</p>
+<p class="bubble-saya bubble-in rise" style="--i:4">ох( Что случилось?</p>
+<p class="bubble-me rise" style="--i:5">какая погода в будапеште</p>
+<p class="bubble-saya bubble-in rise" style="--i:6">в Будапеште? не знаю, я ж не там</p>
+</div>
+<div class="tips">
+<div class="tip"><x-icon name="Chat"></x-icon><p>Строчные буквы и без точки в конце, как в мессенджере</p></div>
+<div class="tip"><x-icon name="Star"></x-icon><p>Скобка-улыбка примерно в каждом четвёртом ответе</p></div>
+<div class="tip"><x-icon name="Wrench"></x-icon><p>Редкая опечатка — никогда в фактах, числах и именах</p></div>
+<div class="tip"><x-icon name="Lightbulb"></x-icon><p>Честное «не знаю» вместо выдуманного ответа</p></div>
+<p class="small" style="margin-top:24px">По исследованиям Jones &amp; Bergen (UCSD, 2024–2025): чаще всего судьи объясняют выбор стилем текста</p>
+</div>
+</div>
+
+</section>
+<section id="numbers" class="alt" data-transition="fade">
+<p class="eyebrow">Честные цифры</p>
+<h2>Мерили на вопросах, которых Сая не видела</h2>
+<div class="row4">
+<div class="card rise" style="--i:1"><p class="num">≈ 50%</p><p>новых вопросов — по-человечески и по теме</p></div>
+<div class="card rise" style="--i:2"><p class="num">70–80%</p><p>на знакомых темах в новых формулировках</p></div>
+<div class="card rise" style="--i:3"><p class="num">1 053</p><p>реплик в 18 наборах проверок — все проходят</p></div>
+<div class="card rise" style="--i:4"><p class="num">≤ 70 мс</p><p>на ответ при лимите 45 секунд</p></div>
+</div>
+<p class="lead">Четыре слепых набора написали помощники, которые не видели ни кода, ни данных Саи. Каждый ответ проверяли вручную. Слабые места знаем: темы, которых нет в данных, и отсылки на несколько ходов назад.</p>
+
+</section>
+<section id="rules" data-transition="fade">
+<p class="eyebrow">Соответствие правилам</p>
+<h2>Всё, что требуют правила, можно проверить при вас</h2>
+<div class="checks">
+<div class="check"><x-icon name="Check"></x-icon><p><b>Офлайн:</b> открывается как файл в Chrome, сетевых вызовов в коде нет</p></div>
+<div class="check"><x-icon name="Check"></x-icon><p><b>Без чужих моделей:</b> единственные веса создаёт наш скрипт обучения</p></div>
+<div class="check"><x-icon name="Check"></x-icon><p><b>До 300 символов и 45 секунд:</b> жёсткий обрез и ответ за миллисекунды</p></div>
+<div class="check"><x-icon name="Check"></x-icon><p><b>Без ручной правки:</b> ответ сразу уходит в чат</p></div>
+<div class="check"><x-icon name="Check"></x-icon><p><b>Прозрачность:</b> помощь Claude и Codex при разработке раскрыта в форме и README</p></div>
+<div class="check"><x-icon name="Check"></x-icon><p><b>Всё в репозитории:</b> код, данные, тесты и скрипт обучения</p></div>
+</div>
+
+</section>
+<section id="demo" class="accent">
+<div class="final">
+<p class="eyebrow">Живая демонстрация</p>
+<h2>Спросите Саю что угодно</h2>
+<p class="lead">Сначала три вопроса из формы, потом ваши. Сеть выключена.</p>
+<p class="link">github.com/Anuar-zxc/turingtest</p>
+</div>
+
+</section>
+
+</div>
+<div class="hint">← → листать · P — печать в PDF</div>
+<script>
+const st=document.getElementById('stage'),ss=[...st.querySelectorAll(':scope>section')];
+let i=Math.max(0,Math.min(ss.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function show(){ss.forEach((s,k)=>s.classList.toggle('on',k===i));location.hash=i+1;}
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+k+')';
+  st.style.marginLeft=((innerWidth-1920*k)/2)+'px';st.style.marginTop=((innerHeight-1080*k)/2)+'px';st.style.marginRight='0';}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))i=Math.min(ss.length-1,i+1);
+  else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(0,i-1);else if(e.key==='p'||e.key==='P')print();else return;
+  e.preventDefault();show();});
+addEventListener('click',()=>{i=Math.min(ss.length-1,i+1);show();});
+addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i&&ss[n]){i=n;show();}});
+addEventListener('resize',fit);fit();show();
+</script>
+</body></html>
