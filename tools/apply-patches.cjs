@@ -49,10 +49,12 @@ for (const f of files) {
       if (!Array.isArray(it.ex) || it.ex.filter(str).length < 4) errors.push(`${w}: у новой ситуации нужно не меньше 4 примеров ex`);
       if (!Array.isArray(it.a) || !it.a.filter(str).length) errors.push(`${w}: у новой ситуации нужен массив ответов a`);
     }
-    for (const k of Object.keys(it)) if (!['id', 'topic', 'ex', 'a', 'why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'slots', 'cond', 'fact', 'note'].includes(k)) errors.push(`${w}: неизвестное поле ${k}`);
+    for (const k of Object.keys(it)) if (!['id', 'topic', 'ex', 'a', 'why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'slots', 'cond', 'fact', 'note', 'replace'].includes(k)) errors.push(`${w}: неизвестное поле ${k}`);
     for (const k of ANS_KEYS) { const v = it[k]; for (const t of (Array.isArray(v) ? v : v === undefined ? [] : [v])) { if (!str(t)) errors.push(`${w}: пустой ответ в ${k}`); else if (t.length > MAX) errors.push(`${w}: ответ длиннее ${MAX}: «${t.slice(0, 40)}…»`); } }
     for (const k of ['kw', 'not']) if (it[k] !== undefined) { if (!str(it[k])) errors.push(`${w}: ${k} должен быть строкой-регуляркой`); else reOk(it[k], w + ' ' + k); }
     for (const k of ['slots', 'cond']) if (it[k] !== undefined) { if (!Array.isArray(it[k]) || it[k].some(p => !Array.isArray(p) || p.length !== 2 || !str(p[0]) || !str(p[1]))) errors.push(`${w}: ${k} — массив пар [регулярка, ответ]`); else it[k].forEach(p => { reOk(p[0], w + ' ' + k); if (p[1].length > MAX) errors.push(`${w}: ответ в ${k} длиннее ${MAX}`); }); }
+    if (it.replace !== undefined && (!Array.isArray(it.replace) || it.replace.some(k => !ANS_KEYS.includes(k) && k !== 'ex'))) errors.push(`${w}: replace — список полей из ${ANS_KEYS.join(', ')}, ex`);
+    if (it.replace && isNew) warns.push(`${w}: replace у новой ситуации ни на что не влияет`);
     const ex = (it.ex || []).filter(str).map(x => x.trim());
     for (const x of ex) { const o = exOwner.get(x.toLowerCase()); if (o && o !== it.id) warns.push(`${w}: пример «${x}» уже есть у ${o}`); else exOwner.set(x.toLowerCase(), it.id); }
     const clean = { ...it, ex }; delete clean.note;
@@ -89,9 +91,10 @@ const helper = `  function __patch(P) {
     const byId = new Map(DATA.intents.map(i => [i.id, i]));
     for (const it of P.intents) {
       const old = byId.get(it.id);
-      if (!old) { DATA.intents.push(it); byId.set(it.id, it); continue; }
-      for (const k of ['ex', 'a']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
-      for (const k of ['why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'topic']) if (it[k] !== undefined && old[k] === undefined) old[k] = it[k];
+      if (!old) { delete it.replace; DATA.intents.push(it); byId.set(it.id, it); continue; }
+      const rep = new Set(it.replace || []);
+      for (const k of ['ex', 'a']) if (it[k]) old[k] = rep.has(k) ? it[k] : [].concat(old[k] || [], it[k]);
+      for (const k of ['why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'topic']) if (it[k] !== undefined && (old[k] === undefined || rep.has(k))) old[k] = it[k];
       for (const k of ['slots', 'cond']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
     }
     DATA.facts.push(...P.facts); DATA.explain.push(...P.explain); Object.assign(DATA.slang, P.slang);

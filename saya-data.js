@@ -965,9 +965,10 @@
     const byId = new Map(DATA.intents.map(i => [i.id, i]));
     for (const it of P.intents) {
       const old = byId.get(it.id);
-      if (!old) { DATA.intents.push(it); byId.set(it.id, it); continue; }
-      for (const k of ['ex', 'a']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
-      for (const k of ['why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'topic']) if (it[k] !== undefined && old[k] === undefined) old[k] = it[k];
+      if (!old) { delete it.replace; DATA.intents.push(it); byId.set(it.id, it); continue; }
+      const rep = new Set(it.replace || []);
+      for (const k of ['ex', 'a']) if (it[k]) old[k] = rep.has(k) ? it[k] : [].concat(old[k] || [], it[k]);
+      for (const k of ['why', 'more', 'yn', 'one', 'confirm', 'kw', 'not', 'topic']) if (it[k] !== undefined && (old[k] === undefined || rep.has(k))) old[k] = it[k];
       for (const k of ['slots', 'cond']) if (it[k]) old[k] = [].concat(old[k] || [], it[k]);
     }
     DATA.facts.push(...P.facts); DATA.explain.push(...P.explain); Object.assign(DATA.slang, P.slang);
