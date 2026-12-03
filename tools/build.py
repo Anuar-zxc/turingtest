@@ -3,7 +3,7 @@
 
   python3 tools/build.py
 
-1. dist/saya.html — вся Сая одним файлом: index.html, в который вписаны
+1. dist/saya.html — вся Аружан одним файлом: index.html, в который вписаны
    saya-words.js, saya-data.js, saya-model.js и saya-engine.js. Открывается
    двойным щелчком, офлайн, удобно переслать или положить на флешку.
 2. docs/presentation/presentation.html — слайды защиты одной страницей
