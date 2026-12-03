@@ -812,6 +812,13 @@
     }
     function dateMath(t) {
       const mre = new RegExp('(\\d{1,2})\\s+(' + MONTH_RE.join('|') + ')[а-я]*(?:\\s+(\\d{4}))?');
+      const rel = /(послезавтра|завтра|позавчера|вчера)/.exec(t);
+      if (!mre.test(t) && rel && !/(если|допустим|предположим|понедельник|вторник|сред[аеуы]|четверг|пятниц|суббот|воскресень)/.test(t) && /(какое|какая|какой) (было |будет )?(число|дата|день)/.test(t)) {
+        const k = { послезавтра: 2, завтра: 1, вчера: -1, позавчера: -2 }[rel[1]];
+        const dt = new Date(clock().getTime() + k * 864e5);
+        st.last = { src: 'даты' };
+        return { text: `${dt.getDate()} ${MONTH_GEN[dt.getMonth()]}, ${WD[dt.getDay()]})`, src: 'расчёт: дата' };
+      }
       const m = t.match(mre); if (!m || !/(завтра|послезавтра|вчера|через \d+ (дн|день|дня)|какое (число|дата) будет)/.test(t)) return null;
       const mi = MONTH_RE.findIndex(x => new RegExp('^' + x).test(m[2]));
       const y = m[3] ? +m[3] : (st.now ? st.now().getFullYear() : 2026);
