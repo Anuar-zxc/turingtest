@@ -21,7 +21,7 @@ function load(f) {
   if (f.endsWith('.json')) { const B = JSON.parse(t); return (B.dialogs || []).map(d => ({ id: d.id, turns: d.turns.map(x => x.say) })); }
   return t.split(/\n\s*\n/).map((b, i) => ({ id: 'd' + (i + 1), turns: b.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')) })).filter(d => d.turns.length);
 }
-const AI = /(бот|робот|программ|искусствен|нейросет|алгоритм|языков\S* модел|\bии\b|chatgpt|сгенерир)/i;
+const AI = /((?<![а-я])бот|робот|программ|искусствен|нейросет|алгоритм|языков\S* модел|\bии\b|chatgpt|сгенерир)/i;
 const counts = { FALLBACK: 0, UNKNOWN: 0, LOW: 0, AIWORD: 0, REPEAT: 0, LONG: 0 };
 let total = 0, clean = 0, worst = 0;
 const rows = [];
