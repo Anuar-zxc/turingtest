@@ -1559,7 +1559,8 @@
         if (u.city) bits.push(`ты ${u.city}`);
         if (u.age) bits.push(`тебе ${u.age}`);
         const topics = [...new Set(st.history.slice(-6).map(h => h.topic).filter(Boolean))];
-        if (topics.length) bits.push(`говорили про ${topics.map(x => DATA.topicNames[x] || x).join(', ')}`);
+        const tnames = topics.map(x => DATA.topicNames[x]).filter(Boolean);
+        if (tnames.length) bits.push(`говорили про ${tnames.join(', ')}`);
         return bits.length ? 'Помню, что ' + bits.join(', ') + ')' : 'Да мы только начали) Пока ничего особенного';
       },
       repeatLast: () => { const h = st.history[st.history.length - 1]; return h ? 'Я сказала: «' + h.a + '»' : 'Я пока ничего не говорила)'; },

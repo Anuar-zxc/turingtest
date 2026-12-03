@@ -561,7 +561,7 @@
     family: { kw: 'семь|родител|мам|пап|брат', node: 'family', open: ['Давай) У меня мама, папа и младший брат Арман'] },
     humor: { kw: 'юмор|шутк|анекдот|смешн', node: 'joke', open: ['Давай) Шутки у меня, правда, как у папы'] },
   };
-  DATA.topicNames = { weather: 'погоду', music: 'музыку', sport: 'спорт', food: 'еду', movies: 'кино', books: 'книги', travel: 'путешествия', study: 'учёбу', arena: 'конкурс', itfest: 'IT Fest', ai: 'ИИ', pets: 'животных', love: 'отношения', space: 'космос', astana: 'Астану', family: 'семью', humor: 'юмор', self: 'меня', mood: 'настроение', imagine: 'фантазии', dreams: 'мечты', drinks: 'напитки', hobby: 'хобби', bot: 'ботов', lang: 'языки' };
+  DATA.topicNames = { memes: 'мемы', languages: 'языки', kazakhstan: 'Казахстан', future: 'планы', nervous: 'волнение', life: 'жизнь', newyear: 'Новый год', social: 'соцсети', movie: 'кино', feelings: 'чувства', games: 'игры', weather: 'погоду', music: 'музыку', sport: 'спорт', food: 'еду', movies: 'кино', books: 'книги', travel: 'путешествия', study: 'учёбу', arena: 'конкурс', itfest: 'IT Fest', ai: 'ИИ', pets: 'животных', love: 'отношения', space: 'космос', astana: 'Астану', family: 'семью', humor: 'юмор', self: 'меня', mood: 'настроение', imagine: 'фантазии', dreams: 'мечты', drinks: 'напитки', hobby: 'хобби', bot: 'ботов', lang: 'языки' };
 
   // ------------------------------------------------------------------ словарь (многозначные слова — несколько значений)
   DATA.dict = {
