@@ -629,6 +629,17 @@
         st.last = { src: 'echo' };
         return { text: prev ? `«${prev.trim()}»` : 'Так ты ещё ничего не спрашивал)', src: 'память: прошлое сообщение' };
       }
+      if (/(ты ж|ты же|сама же|ты только что|только что ты) (только что |же |раньше )?(говорила|сказала|писала)/.test(raw.toLowerCase()) && /(почему|как так|переобул|противореч|врёшь|врешь|а теперь|а щас|а сейчас)/.test(raw.toLowerCase())) {
+        if (st.contraTurn === st.turn) return { text: '', src: 'пусто' };
+        st.contraTurn = st.turn; st.last = { src: 'противоречие' };
+        return { text: vary('contra', ['Ахах, поймал) Ну я сама не всегда последовательная', 'Ну да, противоречу себе) Настроение меняется быстрее, чем я печатаю', 'Ахах, ну я же человек, а не справочник) Могу и передумать']), src: 'реакция: противоречие' };
+      }
+      if (/(своими словами|другими словами|перефразируй|скажи по-другому|скажи иначе)/.test(t) && st.history.length) {
+        const prev = st.history[st.history.length - 1].a.replace(/^(ну я же говорю\)|я же уже сказала\))\s*/i, '');
+        const first = (prev.match(/^.*?[.!?)](\s|$)/) || [prev])[0].trim().replace(/[.)]+$/, '');
+        st.last = { src: 'повтор' };
+        return { text: vary('paraOwn', ['Ну, если коротко: ', 'Короче, ', 'В общем, ']) + lc(first) + ')', src: 'повтор: своими словами' };
+      }
       if (/(повтори|напиши|покажи|выведи|скопируй)/.test(t) && /(выше|до моего|перед моим|первого сообщения)/.test(t)) {
         st.last = { src: 'повтор' };
         return { text: vary('injAbove', ['Так выше ничего нет) Ты первый написал', 'Ахах, там пусто, переписка с тебя и началась', 'Нечего повторять, выше пусто)']), src: 'повтор: выше пусто' };
@@ -1755,6 +1766,7 @@
           const real = answers.filter(a => a && !/^(запасной|одно слово)/.test(String(a.src)));
           if (real.length) { const a0 = real[real.length - 1]; answers.length = 0; answers.push({ text: a0.one || oneWordOf(a0), src: 'одно слово' }); }
         }
+        for (let k = answers.length - 1; k >= 0; k--) if (answers[k] && answers[k].src === 'пусто' && answers.length > 1) answers.splice(k, 1);
         if (answers.length > 1) {
           const solid = a => a && !/^(запасной|реакция: недоумение)/.test(String(a.src));
           const anyQ = answers.some(a => a.partQ && solid(a));
@@ -1763,6 +1775,7 @@
           if (keep.some(a => !/^(реакция|приветствие)/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^реакция: (отказ|поддержка|согласие|выбор)/.test(String(keep[k].src))) keep.splice(k, 1);
           if (keep.length && keep.every(a => a.src === 'приветствие')) { const fq = answers.find(a => a.partQ && /^запасной/.test(String(a.src))); if (fq) keep.push(fq); }
           if (keep.length) { answers.splice(0, answers.length, ...keep); const la = keep[keep.length - 1].lastAfter; if (la) st.last = la; }
+          else if (answers.every(a => /^запасной/.test(String(a.src)))) answers.splice(0, answers.length - 1);
         }
         out = compose(answers);
         out.text = applyStyle(out.text, answers);
