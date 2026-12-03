@@ -33,7 +33,7 @@ for (const f of files) {
       const r = s.respond(q); worst = Math.max(worst, r.ms);
       const fl = [];
       const srcs = r.src.join(' + ');
-      if (r.src.some(x => /^(запасной|непонятный ввод)/.test(x))) fl.push('FALLBACK');
+      if (r.src.some(x => /^(запасной|непонятный ввод|эхо)/.test(x))) fl.push('FALLBACK');
       if (r.src.some(x => /незнакомое слово/.test(x))) fl.push('UNKNOWN');
       const m = srcs.match(/поиск: \S+ \(([\d.]+)\)/); if (m && +m[1] < 0.6) fl.push('LOW');
       if (AI.test(r.text) && !AI.test(q) && !/(ты|вы)\s+(человек|живая|настоящ)/i.test(q)) fl.push('AIWORD');
