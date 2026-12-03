@@ -1737,6 +1737,8 @@
           const solid = a => a && !/^(запасной|реакция: недоумение)/.test(String(a.src));
           const anyQ = answers.some(a => a.partQ && solid(a));
           const keep = answers.filter(a => solid(a) && !(anyQ && a.partQ === false && /^(поиск|шаблон|справочник|легенда|продолжение|о себе: (общее|неудача|мнение|было))/.test(String(a.src)) && !/поиск: (thanks|sorry|bye|compliment|insult|laugh_user|friends_offer|meet_offer|kazakh_speak|gotcha)/.test(String(a.src))));
+          // запасные реакции на утверждение не клеим к содержательному ответу на соседнюю часть
+          if (keep.some(a => !/^(реакция|приветствие)/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^реакция: (отказ|поддержка|согласие|выбор)/.test(String(keep[k].src))) keep.splice(k, 1);
           if (keep.length && keep.every(a => a.src === 'приветствие')) { const fq = answers.find(a => a.partQ && /^запасной/.test(String(a.src))); if (fq) keep.push(fq); }
           if (keep.length) { answers.splice(0, answers.length, ...keep); const la = keep[keep.length - 1].lastAfter; if (la) st.last = la; }
         }
