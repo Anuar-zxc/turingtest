@@ -1416,13 +1416,15 @@
       for (let k = 0; k < Math.min(ws.length, 4); k++) {
         const w = ws[k].replace(/ё/g, 'е');
         if (w === 'не') { neg = true; continue; }
-        if (V2ME[w]) return { mine: V2ME[w], neg };
-        if (/^[а-я]{3,}(ла|лась)$/.test(w) && !/^(школа|сила|стрела|игла|скала|дела|тела|пчела|юла|мула|земла)$/.test(w)) return { mine: w, neg };
+        if (/^(пока|когда|если|пусть|чтобы|раз|где|кто|что|как|после|перед|до)$/.test(w)) return null;
+        if (V2ME[w]) return { mine: V2ME[w], neg, by: false };
+        if (/^[а-я]{3,}(ла|лась)$/.test(w) && !/^(школа|сила|стрела|игла|скала|дела|тела|пчела|юла|мула|земла)$/.test(w)) return { mine: w, neg, by: / бы /.test(' ' + t + ' ') };
         if (/(ешь|ишь|ешься|ишься)$/.test(w)) return null; // глагол есть, но формы не знаем — пусть отвечает общий запасной
       }
       return null;
     }
-    function echoText(mine, yes) {
+    function echoText(mine, yes, by) {
+      if (by) return yes ? pick('fbEchoBY', [`Да, ${mine} бы)`, `Наверное, ${mine} бы)`, `${cap(mine)} бы, думаю)`]) : pick('fbEchoBN', [`Не, не ${mine} бы)`, `Вряд ли ${mine} бы`, `Наверное, нет)`]);
       if (/^(курю|пью)$/.test(mine)) yes = false;
       return yes ? pick('fbEchoY', [`Ага, ${mine})`, `Да, ${mine})`, `${cap(mine)})`, `${cap(mine)}, конечно)`]) : pick('fbEchoN', [`Не, не ${mine})`, `Неа, не ${mine})`, `Да нет, не ${mine}`]);
     }
@@ -1472,7 +1474,7 @@
           const right = rseg.length > 1 && REL.test(rseg[1]) ? rseg.slice(0, 2).join(' ') : rseg[0];
           const clean = o => o.replace(/^(а|ну|и|то есть|скорее|лучше|больше)\s+/, '').trim();
           const opt = clean(second ? right : left);
-          const ok = opt && opt.split(/\s+/).length <= 5 && !/(^|\s)(ты|тебе|тебя|твой|твоя|твое|твои|свой|своя|свое|свои|вы|вас|ваш|вам|мне|меня|я)(\s|$)/.test(opt) && !opt.split(/\s+/).some(w => /[а-я]{3,}(ешь|ишь|ете|ите|ешься|ишься|ла|ло|ли|ал|ил|ел)$/.test(w)) && !/\d/.test(opt);
+          const ok = opt && opt.split(/\s+/).length <= 5 && !/(^|\s)(ты|тебе|тебя|твой|твоя|твое|твои|свой|своя|свое|свои|вы|вас|ваш|вам|мне|меня|я)(\s|$)/.test(opt) && !opt.split(/\s+/).some(w => /[а-я]{3,}(ешь|ишь|ете|ите|ешься|ишься|етесь|итесь|тесь|ла|ло|ли|ал|ил|ел)$/.test(w)) && !/\d/.test(opt);
           if (ok) {
             st.last = { src: 'выбор', why: 'Не знаю, просто так ближе) Проверено на себе', yn: cap(opt) + ')' };
             return { text: vary('fbOrNamed', [`Наверное, ${opt})`, `Скорее ${opt}`, `${cap(opt)}, если честно)`, `Мне ближе ${opt})`]), src: 'выбор наугад: вариант', one: cap(opt) };
@@ -1495,7 +1497,7 @@
       if (/^(а\s+)?(ты|у тебя|тебе|тебя)\s/.test(t)) {
         const k = stem(t); const yes = st.ynMem[k] ?? (hash(t) % 3 !== 0); st.ynMem[k] = yes;
         st.last = { src: 'да/нет', yn: yes ? 'Да)' : 'Нет)', why: 'Ну, так получилось) Ничего особенного' };
-        const e = echoVerb(t); if (e) return { text: echoText(e.mine, e.neg ? !yes : yes), src: 'эхо: да/нет' };
+        const e = echoVerb(t); if (e) return { text: echoText(e.mine, e.neg ? !yes : yes, e.by), src: 'эхо: да/нет' };
         return { text: yes ? vary('ynY', ['Да)', 'Ну да)', 'Да, а что?)']) : vary('ynN', ['Нет)', 'Не, не особо)', 'Скорее нет)']), src: 'запасной: да/нет' };
       }
       if (/(если бы|представь|бы ты|ты бы)/.test(t)) return { text: vary('fbImag', ['Ох) Наверное, сначала растерялась бы, а потом позвала бы подругу — вдвоём веселее', 'Хм, интересно) Думаю, я бы использовала это, чтобы чаще видеться с семьёй', 'Сначала бы испугалась, а потом точно рискнула бы)']), src: 'запасной: воображение' };
@@ -1505,9 +1507,9 @@
       if (/\?/.test(ctx.raw) && !WH.test(t)) { const e = echoVerb(t); if (e) {
         const yes = e.neg ? hash(t) % 3 === 0 : hash(t) % 3 !== 0;
         st.last = { src: 'запасной', why: vary('fbEchoWhy', ['Ну, так получилось) Само как-то', 'Не знаю, просто так у меня) Привычка, наверное']) };
-        return { text: echoText(e.mine, yes), src: 'эхо: да/нет' };
+        return { text: echoText(e.mine, yes, e.by), src: 'эхо: да/нет' };
       } }
-      if (/\?/.test(ctx.raw) && !/^(а\s+)?(что|кто|какой|какая|какое|какие|чем|чего|кем|зачем|куда|откуда)\s/.test(t)) return { text: pick('fbYN', ['Думаю, скорее да)', 'Скорее нет, чем да)', 'И да, и нет, если честно) Смотря как посмотреть', 'Хм, по-разному бывает) Но в целом да', 'Наверное, да. Хотя я об этом особо не задумывалась', 'Если честно, нет) Не моё это', 'Сложно сказать) Я бы сказала да, но с оговорками', 'Ой, тут я сама не определилась)', 'Скорее да, чем нет. Но не уверена', 'Ну, такое) Скорее нет']), src: 'запасной: мнение' };
+      if (/\?/.test(ctx.raw) && !/^(а\s+)?(что|кто|какой|какая|какое|какие|чем|чего|кем|зачем|куда|откуда)\s/.test(t)) return { text: pick('fbYN', ['Думаю, скорее да)', 'Скорее да)', 'Скорее нет)', 'Да, наверное)', 'Думаю, нет)', 'Ну да)']), src: 'запасной: мнение' };
       if (/^(а\s+)?(какой|какая|какое|какие)\s/.test(t)) return { text: vary('fbWhich', ['Ой, сложно сказать) Ничего такого в голову не приходит', 'Хм, даже не знаю, что выбрать) Пусть будет секрет']), src: 'запасной: какой' };
       return { text: vary('fbQ', ['Хм, даже не знаю, что сказать', 'Ох, сложный вопрос) Дай подумать... нет, не знаю, честно', 'Вот тут я пас)', 'Честно — без понятия', 'Такого я не ожидала) Даже не знаю, что ответить']), src: 'запасной' };
     }
@@ -1817,6 +1819,7 @@
           const keep = answers.filter(a => solid(a) && !(anyQ && a.partQ === false && /^(поиск|шаблон|справочник|легенда|продолжение|о себе: (общее|неудача|мнение|было))/.test(String(a.src)) && !/поиск: (thanks|sorry|bye|compliment|insult|laugh_user|friends_offer|meet_offer|kazakh_speak|gotcha)/.test(String(a.src))));
           // запасные реакции на утверждение не клеим к содержательному ответу на соседнюю часть
           if (keep.some(a => !/^(реакция|приветствие|эхо)/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^(реакция: (отказ|поддержка|согласие|выбор)|эхо)/.test(String(keep[k].src))) keep.splice(k, 1);
+          else if (keep.some(a => /^эхо/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^реакция: (отказ|поддержка|согласие|выбор|смех)/.test(String(keep[k].src))) keep.splice(k, 1);
           if (keep.length && keep.every(a => a.src === 'приветствие')) { const fq = answers.find(a => a.partQ && /^запасной/.test(String(a.src))); if (fq) keep.push(fq); }
           if (keep.length) { answers.splice(0, answers.length, ...keep); const la = keep[keep.length - 1].lastAfter; if (la) st.last = la; }
           else if (answers.every(a => /^запасной/.test(String(a.src)))) answers.splice(0, answers.length - 1);
