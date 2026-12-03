@@ -852,6 +852,7 @@
       return clockMath(t) || dateMath(t) || dayLogic(t) || wordProblem(t) || mathExpr(t) || travel(t) || numCompare(t) || chainCompare(lightNorm(ctx.raw).replace(/[?!.]+$/, ''), ctx.raw);
     }
     function mathExpr(t) {
+      if (/\d{1,2}:\d{2}/.test(t)) return null; // «в 8:28» — это время, а не деление
       t = t.replace(/(без калькулятора|в уме|без телефона|пожалуйста|быстро|плиз|если сможешь)/g, ' ').replace(/\?/g, ' ').replace(/\s+/g, ' ').trim();
       const e = toExpr(t);
       const cont = /^\s*(а\s+)?(если\s+)?(теперь\s+|еще\s+|ещё\s+|потом\s+)*(еще\s+)?[-+*/^]/.test(e) || /^\s*(а\s+)?(если\s+)?(теперь\s+|еще\s+|потом\s+)?(еще\s+)?(это|результат|его)\s*[-+*/^]/.test(e);
@@ -1409,6 +1410,7 @@
     const V2ME = { будешь: 'буду', хочешь: 'хочу', можешь: 'могу', любишь: 'люблю', знаешь: 'знаю', умеешь: 'умею', пойдешь: 'пойду', сможешь: 'смогу', помнишь: 'помню', веришь: 'верю', думаешь: 'думаю', считаешь: 'считаю', ешь: 'ем', смотришь: 'смотрю', слушаешь: 'слушаю', играешь: 'играю', читаешь: 'читаю', ходишь: 'хожу', ездишь: 'езжу', спишь: 'сплю', носишь: 'ношу', готовишь: 'готовлю', скучаешь: 'скучаю', боишься: 'боюсь', волнуешься: 'волнуюсь', занимаешься: 'занимаюсь', пользуешься: 'пользуюсь', общаешься: 'общаюсь', понимаешь: 'понимаю', успеваешь: 'успеваю', встаешь: 'встаю', ложишься: 'ложусь', устаешь: 'устаю', замечаешь: 'замечаю', бываешь: 'бываю', дашь: 'дам', возьмешь: 'возьму', купишь: 'куплю', расскажешь: 'расскажу', позовешь: 'позову', останешься: 'останусь', пошла: 'пошла' };
     // первый глагол во 2-м лице или в прошедшем женском в начале вопроса → форма для ответа от первого лица
     function echoVerb(t) {
+      if (/ или /.test(t)) return null;
       const ws = t.replace(/[?!.,]/g, ' ').split(/\s+/).filter(Boolean);
       let neg = false;
       for (let k = 0; k < Math.min(ws.length, 4); k++) {
@@ -1814,7 +1816,7 @@
           const anyQ = answers.some(a => a.partQ && solid(a));
           const keep = answers.filter(a => solid(a) && !(anyQ && a.partQ === false && /^(поиск|шаблон|справочник|легенда|продолжение|о себе: (общее|неудача|мнение|было))/.test(String(a.src)) && !/поиск: (thanks|sorry|bye|compliment|insult|laugh_user|friends_offer|meet_offer|kazakh_speak|gotcha)/.test(String(a.src))));
           // запасные реакции на утверждение не клеим к содержательному ответу на соседнюю часть
-          if (keep.some(a => !/^(реакция|приветствие)/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^реакция: (отказ|поддержка|согласие|выбор)/.test(String(keep[k].src))) keep.splice(k, 1);
+          if (keep.some(a => !/^(реакция|приветствие|эхо)/.test(String(a.src)))) for (let k = keep.length - 1; k >= 0; k--) if (/^(реакция: (отказ|поддержка|согласие|выбор)|эхо)/.test(String(keep[k].src))) keep.splice(k, 1);
           if (keep.length && keep.every(a => a.src === 'приветствие')) { const fq = answers.find(a => a.partQ && /^запасной/.test(String(a.src))); if (fq) keep.push(fq); }
           if (keep.length) { answers.splice(0, answers.length, ...keep); const la = keep[keep.length - 1].lastAfter; if (la) st.last = la; }
           else if (answers.every(a => /^запасной/.test(String(a.src)))) answers.splice(0, answers.length - 1);
